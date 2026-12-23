@@ -1,0 +1,51 @@
+{
+  "db": "collector.db",
+  "log_file": "collector.log",
+  "alerts_file": "alerts.jsonl",
+  "log_level": "INFO",
+  "jobs": [
+    {
+      "name": "prices-demo",
+      "source": "mock_flaky",
+      "params": {
+        "count": 20,
+        "fail_rate": 0.3,
+        "hang_rate": 0.1,
+        "hang_seconds": 60,
+        "outlier_rate": 0.05,
+        "bad_record_rate": 0.05
+      },
+      "timeout": 5,
+      "retry": {"max_attempts": 4, "backoff_base": 0.5, "backoff_max": 10},
+      "circuit_breaker": {"failures": 5, "cooldown": 600},
+      "schema": {
+        "key": "id",
+        "min_records": 15,
+        "max_invalid_ratio": 0.2,
+        "fields": {
+          "id": {"type": "string", "required": true, "pattern": "^item-"},
+          "price": {"type": "number", "required": true, "min": 0},
+          "stock": {"type": "integer", "required": true, "min": 0}
+        }
+      },
+      "anomaly": {"z_threshold": 3.5, "fields": ["price"]}
+    },
+    {
+      "name": "github-status",
+      "enabled": false,
+      "source": "http_json",
+      "params": {"url": "https://www.githubstatus.com/api/v2/components.json", "records_path": ["components"]},
+      "timeout": 20,
+      "retry": {"max_attempts": 5, "backoff_base": 2, "backoff_max": 120},
+      "schema": {
+        "key": "id",
+        "min_records": 1,
+        "fields": {
+          "id": {"type": "string", "required": true},
+          "status": {"type": "string", "required": true,
+                     "enum": ["operational", "degraded_performance", "partial_outage", "major_outage", "under_maintenance"]}
+        }
+      }
+    }
+  ]
+}

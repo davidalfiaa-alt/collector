@@ -1,0 +1,15 @@
+{
+  "db": "breaker-demo.db",
+  "log_file": "breaker-demo.log",
+  "log_level": "INFO",
+  "jobs": [
+    {
+      "name": "always-down",
+      "source": "mock_flaky",
+      "params": {"fail_rate": 1},
+      "timeout": 5,
+      "retry": {"max_attempts": 3, "backoff_base": 0.2, "backoff_max": 2},
+      "circuit_breaker": {"failures": 2, "cooldown": 600}
+    }
+  ]
+}
